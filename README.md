@@ -3,12 +3,21 @@
 A free, voice-enabled, Hindi + English directory that connects villagers with
 nearby sellers and service providers. Built with Next.js + Firebase.
 
-This repo currently has **Stage 1 — Foundation and login** done: language
-switch, phone-OTP sign-in (Firebase Authentication), a `profiles/{uid}`
-Firestore document created on first login, and the bottom-nav shell
-(Home / Add my business / My business). Everything else — categories, the
-seller form, radius + voice search, contact reveal, the admin panel — comes in
-later stages, in the order laid out in the project's planning doc.
+This repo currently has:
+
+- **Stage 1 — Foundation and login**: language switch, phone-OTP sign-in
+  (Firebase Authentication), a `profiles/{uid}` Firestore document created on
+  first login, and the bottom-nav shell (Home / Add my business / My
+  business).
+- **Stage 2 — Categories**: the starter taxonomy (12 categories, carried over
+  from the prototype's vetted Hindi names/synonyms), a seed script, the Home
+  icon grid reading live from Firestore, a category page that lists
+  sub-categories, and a minimal admin CRUD page at `/admin/categories`
+  (gated on an `admin` custom claim that Stage 6 grants).
+
+Everything else — the seller form, radius + voice search, contact reveal,
+the rest of the admin panel — comes in later stages, in the order laid out in
+the project's planning doc.
 
 ## 1. Create the Firebase project
 
@@ -38,6 +47,18 @@ Open http://localhost:3000 — you should see the language switch and the
 phone-OTP login screen. Phone Auth on `localhost` needs either a real test
 phone number (Authentication → Sign-in method → Phone → Phone numbers for
 testing) or the Firebase emulators (next).
+
+Once you can sign in, seed the category list so the Home screen's icon grid
+has something to show:
+
+```bash
+# Firebase console → Project settings → Service accounts → Generate new
+# private key → save the file as serviceAccountKey.json in the project root
+npm run seed:categories
+```
+
+(Against the emulators instead, skip the service account and set
+`FIRESTORE_EMULATOR_HOST=127.0.0.1:8080` before running the same command.)
 
 ## 3. Running against the Firebase emulators (recommended while developing)
 

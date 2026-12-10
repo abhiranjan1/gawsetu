@@ -8,3 +8,4 @@ out/
 firebase-debug.log
 *.tsbuildinfo
 .DS_Store
+serviceAccountKey.json

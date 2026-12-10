@@ -21,6 +21,7 @@ type AuthContextValue = {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
+  isAdmin: boolean;
   logout: () => Promise<void>;
 };
 
@@ -28,6 +29,7 @@ const AuthContext = createContext<AuthContextValue>({
   user: null,
   profile: null,
   loading: true,
+  isAdmin: false,
   logout: async () => {},
 });
 
@@ -38,6 +40,7 @@ export function useAuth() {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -48,9 +51,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(firebaseUser);
       if (!firebaseUser) {
         setProfile(null);
+        setIsAdmin(false);
         setLoading(false);
         return;
       }
+
+      // The "admin" custom claim is set only by a Cloud Function (Stage 6),
+      // never by the client. Force-refresh so a newly granted claim shows up
+      // without requiring a fresh sign-in.
+      const tokenResult = await firebaseUser.getIdTokenResult(true);
+      setIsAdmin(tokenResult.claims.admin === true);
 
       // Ensure a profiles/{uid} doc exists the first time someone verifies OTP.
       // Fields beyond this are filled in later (location, village, etc.).
@@ -85,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, logout }}>
+    <AuthContext.Provider value={{ user, profile, loading, isAdmin, logout }}>
       {children}
     </AuthContext.Provider>
   );

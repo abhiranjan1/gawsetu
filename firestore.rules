@@ -16,11 +16,12 @@ service cloud.firestore {
       allow read, write: if isOwner(uid);
     }
 
-    // categories/{id} — public read, write only via Admin SDK (Cloud
-    // Functions / console), never from a client.
+    // categories/{id} — public read; writes only from a signed-in user
+    // carrying the "admin" custom claim (set via the Admin SDK — see
+    // functions/ once Stage 6 adds the claim-granting Cloud Function).
     match /categories/{id} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isSignedIn() && request.auth.token.admin == true;
     }
 
     // listings/{id} — public fields are readable by any signed-in consumer.
