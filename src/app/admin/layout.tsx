@@ -8,6 +8,7 @@ const tabs = [
   { href: "/admin/reports", label: "Reports" },
   { href: "/admin/listings", label: "Listings" },
   { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/demand", label: "Demand" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

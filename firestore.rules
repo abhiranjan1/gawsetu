@@ -65,11 +65,13 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // search_events/{id} — logged client-side for the unmet-demand report;
-    // never read back by a client.
+    // search_events/{id} — logged client-side for the unmet-demand report.
+    // Any signed-in user may log one; only an admin reads them back, from
+    // the /admin/demand dashboard.
     match /search_events/{id} {
       allow create: if isSignedIn();
-      allow read, update, delete: if false;
+      allow read: if isAdmin();
+      allow update, delete: if false;
     }
 
     // admin_audit_log — written only by Cloud Functions; any admin may read it.

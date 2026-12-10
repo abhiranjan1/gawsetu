@@ -35,13 +35,18 @@ This repo currently has, end to end:
   deployed PWA in a thin native shell for the Play Store / App Store — see
   "Android & iOS" below for the one-time setup once Stage 7's checklist is
   done and the app is deployed.
+- **Stage 9 — Unmet-demand report**: `/admin/demand` reads the last 500
+  `search_events` client-side (admin-only read, added to `firestore.rules`)
+  and shows which typed/spoken searches matched no category — the raw
+  signal for which new categories or synonyms to add — plus top matched
+  categories and the voice-vs-text split.
 
-**Intentionally not here yet** — the **unmet-demand report** (aggregating
-`search_events` into "searched for, found nothing" stats) is real but unread
-data today — turning it into a dashboard needs either a scheduled Cloud
-Function or a BigQuery export + a query, which is worth building once
-there's enough real search volume to make the report mean something, rather
-than guessing at its shape now.
+**Worth revisiting once there's real traffic** — the demand report above is
+a rolling 500-event window read directly by the admin's browser, which is
+fine at today's volume. Once searches are frequent enough that 500 events
+cover only a few hours, move the aggregation to a scheduled Cloud Function
+(writing daily rollups) or a BigQuery export, rather than scaling the
+client-side read.
 
 ## 1. Create the Firebase project
 
@@ -189,7 +194,7 @@ src/
     login, home, add, mine, profile       consumer + seller screens
     c/[id]                                category results (radius search)
     admin/reports, admin/listings,
-    admin/categories                       admin panel (gated on admin claim)
+    admin/categories, admin/demand          admin panel (gated on admin claim)
     not-found.tsx, error.tsx, loading.tsx  Stage 7 polish
   components/   AuthProvider (Auth + profile + admin claim), BottomNav, ListingCard
   lib/
