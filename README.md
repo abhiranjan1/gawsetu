@@ -174,7 +174,32 @@ firebase deploy --only firestore:rules,firestore:indexes,storage,functions
 
 Hosting (the Next.js app itself) is deployed via Firebase App Hosting — see
 the Firebase console → Build → App Hosting → connect this GitHub repo, which
-gives you automatic deploys on push to `main`.
+gives you automatic deploys on push to `main`. This is separate from, and
+doesn't need, the GitHub Actions workflow below — App Hosting watches the
+repo directly, no CI config required.
+
+### 6a. Automating rules/indexes/functions with GitHub Actions
+
+Everything in the `firebase deploy` command above (not Hosting — that's
+App Hosting's job, above) can deploy itself on every push to `main` via
+`.github/workflows/firebase-deploy.yml`, already in this repo. One-time setup:
+
+1. **Create a deploy service account** — Google Cloud console (console.cloud.google.com,
+   same project as Firebase) → IAM & Admin → Service Accounts → Create
+   service account → name it e.g. `github-actions-deploy`.
+2. **Grant it three roles**: `Firebase Admin`, `Cloud Functions Admin`, and
+   `Service Account User` (the last one lets it deploy functions that run as
+   other service accounts).
+3. **Create a JSON key** for that service account (Keys tab → Add key →
+   Create new key → JSON) — this file is a credential; never commit it.
+4. **Add two repo secrets** — GitHub → this repo → Settings → Secrets and
+   variables → Actions → New repository secret:
+   - `FIREBASE_SERVICE_ACCOUNT` — paste the entire JSON key file's contents.
+   - `FIREBASE_PROJECT_ID` — your Firebase project's id (Project settings →
+     General, or the `.firebaserc` file after `firebase use --add`).
+5. Push anything touching `firestore.rules`, `firestore.indexes.json`,
+   `storage.rules` or `functions/` to `main` — the workflow deploys it
+   automatically. Check progress under the repo's **Actions** tab.
 
 Before opening this to real sellers, go through `SECURITY.md`.
 
@@ -241,5 +266,6 @@ firestore.rules      profiles/listings owner-only; contact info never
                      client-readable; admin claim needed for moderation
 storage.rules        seller photo uploads: image-only, 1 MB cap
 capacitor.config.ts   Android/iOS native shell (Stage 8)
+.github/workflows/firebase-deploy.yml   auto-deploys rules/indexes/functions (see "6a")
 SECURITY.md           pre-launch checklist
 ```

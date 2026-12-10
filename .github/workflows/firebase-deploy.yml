@@ -1,0 +1,57 @@
+name: Deploy Firestore rules/indexes, Storage rules & Cloud Functions
+
+# This workflow deploys everything Firebase Hosting / App Hosting doesn't
+# cover on its own: firestore.rules, firestore.indexes.json, storage.rules
+# and the functions/ Cloud Functions project. The Next.js app itself is
+# deployed separately via Firebase App Hosting, which watches this repo's
+# main branch directly once you connect it once in the Firebase console
+# (Build → App Hosting → Get started) — see README.md's "CI/CD" section
+# for exactly which commands/secrets each path needs.
+#
+# Requires two repo secrets (Settings → Secrets and variables → Actions):
+#   FIREBASE_SERVICE_ACCOUNT  the full JSON key of a service account with
+#                             the Firebase Admin, Cloud Functions Admin and
+#                             Service Account User roles (see README.md)
+#   FIREBASE_PROJECT_ID       your Firebase project's id
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firestore.rules"
+      - "firestore.indexes.json"
+      - "storage.rules"
+      - "functions/**"
+      - ".github/workflows/firebase-deploy.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install functions dependencies
+        working-directory: functions
+        run: npm ci
+
+      - name: Build functions
+        working-directory: functions
+        run: npm run build
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy Firestore rules/indexes, Storage rules & Functions
+        run: >
+          npx firebase-tools@13
+          deploy
+          --only firestore,storage,functions
+          --project ${{ secrets.FIREBASE_PROJECT_ID }}
+          --non-interactive
