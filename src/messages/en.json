@@ -1,0 +1,21 @@
+{
+  "app": {
+    "name": "GaonSetu",
+    "tagline": "Find workers, shops and services nearby, then call them"
+  },
+  "login": {
+    "mobile": "Mobile number",
+    "sendOtp": "Send OTP",
+    "enterOtp": "Enter OTP",
+    "verify": "Verify",
+    "invalidMobile": "Enter a valid number",
+    "wrongOtp": "Wrong OTP",
+    "resend": "Resend"
+  },
+  "nav": {
+    "home": "Home",
+    "add": "Add my business",
+    "mine": "My business",
+    "profile": "Profile"
+  }
+}

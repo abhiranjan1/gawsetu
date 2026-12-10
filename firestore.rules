@@ -1,0 +1,66 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // profiles/{uid} — a user reads/writes only their own profile.
+    match /profiles/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // categories/{id} — public read, write only via Admin SDK (Cloud
+    // Functions / console), never from a client.
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // listings/{id} — public fields are readable by any signed-in consumer.
+    // Only the owner may write their own listing. Phone numbers are never
+    // stored on this document (see the private subcollection below).
+    match /listings/{id} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.owner_id == request.auth.uid;
+      allow update, delete: if isSignedIn() && resource.data.owner_id == request.auth.uid;
+
+      // listings/{id}/private/contact — contact_phone, whatsapp_number.
+      // Never readable by any client. Only a Cloud Function running with
+      // the Admin SDK (which bypasses these rules) can read this path.
+      match /private/{doc} {
+        allow read, write: if false;
+      }
+    }
+
+    // contact_events/{id} — written only by the reveal Cloud Function.
+    match /contact_events/{id} {
+      allow read, write: if false;
+    }
+
+    // reports/{id} — any signed-in user may file a report; only Cloud
+    // Functions / admins resolve them.
+    match /reports/{id} {
+      allow create: if isSignedIn() && request.resource.data.reporter_id == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+
+    // search_events/{id} — logged client-side for the unmet-demand report;
+    // never read back by a client.
+    match /search_events/{id} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if false;
+    }
+
+    // admin_audit_log — Cloud Functions only.
+    match /admin_audit_log/{id} {
+      allow read, write: if false;
+    }
+  }
+}

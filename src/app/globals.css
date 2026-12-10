@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f1f4f0;
+  --cd: #fff;
+  --ink: #1c2233;
+  --mu: #5d667d;
+  --pr: #243b6b;
+  --pi: #fff;
+  --ac: #f2b134;
+  --ln: #d5dbe8;
+  --ch: #e4e9f5;
+  --wa: #1a8a4a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1322;
+    --cd: #171f36;
+    --ink: #eef1fa;
+    --mu: #a3adc7;
+    --pr: #7f9be6;
+    --pi: #0e1322;
+    --ln: #2b3555;
+    --ch: #222c4a;
+    --wa: #3fbf79;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e1322;
+  --cd: #171f36;
+  --ink: #eef1fa;
+  --mu: #a3adc7;
+  --pr: #7f9be6;
+  --pi: #0e1322;
+  --ln: #2b3555;
+  --ch: #222c4a;
+  --wa: #3fbf79;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  padding-bottom: 80px;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--ln);
+  background: var(--cd);
+  color: var(--ink);
+  padding: 0 14px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--ac);
+  outline-offset: 2px;
+}
