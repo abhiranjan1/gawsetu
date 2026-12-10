@@ -40,6 +40,20 @@ This repo currently has, end to end:
   and shows which typed/spoken searches matched no category — the raw
   signal for which new categories or synonyms to add — plus top matched
   categories and the voice-vs-text split.
+- **Stage 10 — DPDP consent & account deletion**: the login screen now has
+  an 18+ confirmation and a Terms/Privacy acceptance checkbox (recorded on
+  the profile doc with a consent version, so a future policy change can ask
+  again), draft `/legal/terms` and `/legal/privacy` pages, and a
+  "Delete my account" button on `/profile` backed by a `deleteAccount`
+  Cloud Function that removes the user's profile, every listing they own
+  (private contact doc included) and their photos, then disables their
+  sign-in.
+- **Stage 11 — Stale listings & verified badge**: a scheduled Cloud Function
+  (`autoPauseStaleListings`, daily) flags a listing "still active?" after 45
+  days with no owner activity, and auto-pauses it after another 15 days with
+  no confirmation — the seller clears this with one tap on `/mine`. The
+  `verified` flag admins already set in `/admin/listings` now actually shows
+  (a ✅ badge) on `/mine` and in consumer-facing search results.
 
 **Worth revisiting once there's real traffic** — the demand report above is
 a rolling 500-event window read directly by the admin's browser, which is
@@ -121,8 +135,16 @@ cd ..
 firebase deploy --only functions
 ```
 
-`revealContact` and `onReportCreated` both run in `asia-south1` to match
-Firestore. Watch them with `cd functions && npm run logs`.
+`revealContact`, `onReportCreated`, `grantAdmin`/`revokeAdmin` and
+`deleteAccount` all run in `asia-south1` to match Firestore. Watch them with
+`cd functions && npm run logs`.
+
+`autoPauseStaleListings` is a **scheduled** function (`firebase-functions/v2/scheduler`,
+daily at 03:00 IST) — deploying it for the first time needs the Cloud
+Scheduler and Cloud Pub/Sub APIs enabled on the project, which
+`firebase deploy --only functions` will prompt you to enable if they aren't
+already (Blaze plan, already required above, covers the small Scheduler
+cost).
 
 ## 5. Granting your first admin
 
@@ -193,6 +215,7 @@ src/
   app/
     login, home, add, mine, profile       consumer + seller screens
     c/[id]                                category results (radius search)
+    legal/terms, legal/privacy            draft ToS/Privacy (DPDP) — pending legal review
     admin/reports, admin/listings,
     admin/categories, admin/demand          admin panel (gated on admin claim)
     not-found.tsx, error.tsx, loading.tsx  Stage 7 polish
@@ -200,7 +223,7 @@ src/
   lib/
     firebase.ts        Firebase client SDK init
     categories.ts       taxonomy + live Firestore hook
-    listings.ts         seller's own listings: create, list, toggle
+    listings.ts         seller's own listings: create, list, toggle, confirmStillActive
     useNearbyListings.ts  geohash radius search (consumer side)
     match.ts            fuzzy voice/text → category matching
     geo.ts, photo.ts, villages.ts, useUserLocation.ts, searchEvents.ts, reports.ts
@@ -209,6 +232,8 @@ functions/
   src/reveal.ts      revealContact — the only path to a phone number
   src/reports.ts     onReportCreated — auto-pause at 3 open reports
   src/admin.ts       grantAdmin / revokeAdmin — custom claims
+  src/account.ts     deleteAccount — DPDP self-service erasure
+  src/stale.ts       autoPauseStaleListings — scheduled "still active?" check
 scripts/
   seed-categories.mjs       seeds the taxonomy
   grant-first-admin.mjs     bootstraps the first admin claim

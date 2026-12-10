@@ -28,3 +28,16 @@ export async function revealContact(listingId: string): Promise<RevealContactRes
   const result = await call({ listingId });
   return result.data;
 }
+
+/** Calls the `deleteAccount` Cloud Function (functions/src/account.ts) — the
+ * DPDP-required self-service deletion path. The caller is responsible for
+ * signing the user out / redirecting once this resolves; the function has
+ * already disabled their sign-in server-side by the time it returns. */
+export async function deleteAccount(): Promise<{ ok: true; listingsDeleted: number }> {
+  const call = httpsCallable<void, { ok: true; listingsDeleted: number }>(
+    functions,
+    "deleteAccount"
+  );
+  const result = await call();
+  return result.data;
+}

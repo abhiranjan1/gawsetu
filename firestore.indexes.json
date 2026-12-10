@@ -40,6 +40,24 @@
         { "fieldPath": "is_active", "order": "ASCENDING" },
         { "fieldPath": "sort_order", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "listings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "needs_reconfirmation", "order": "ASCENDING" },
+        { "fieldPath": "last_active_at", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "listings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "needs_reconfirmation", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "reconfirmation_requested_at", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

@@ -10,12 +10,24 @@
     "verify": "Verify",
     "invalidMobile": "Enter a valid number",
     "wrongOtp": "Wrong OTP",
-    "resend": "Resend"
+    "resend": "Resend",
+    "consentAge": "I am 18 years or older",
+    "consentTermsPrefix": "I agree to the",
+    "consentTermsJoin": "and",
+    "termsLink": "Terms",
+    "privacyLink": "Privacy Policy",
+    "consentRequired": "Please confirm your age and accept the Terms and Privacy Policy"
   },
   "nav": {
     "home": "Home",
     "add": "Add my business",
     "mine": "My business",
     "profile": "Profile"
+  },
+  "profile": {
+    "deleteAccount": "Delete my account",
+    "deleteConfirm": "This permanently deletes your account, profile and all your listings. This cannot be undone. Delete anyway?",
+    "deleting": "Deleting…",
+    "deleteFailed": "Could not delete your account. Please try again."
   }
 }

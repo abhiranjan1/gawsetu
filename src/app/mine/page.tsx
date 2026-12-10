@@ -9,6 +9,7 @@ import {
   useMyListings,
   setAvailableToday,
   setListingStatus,
+  confirmStillActive,
 } from "@/lib/listings";
 
 export default function MyBusinessPage() {
@@ -50,6 +51,7 @@ export default function MyBusinessPage() {
                 <span className="text-2xl">{category?.icon ?? "❔"}</span>
                 <div className="flex-1">
                   <b>{listing.businessName}</b>
+                  {listing.verified && <span className="ml-1" title="Verified by admin">✅</span>}
                   <br />
                   <small className="text-[var(--mu)]">
                     {category ? (locale === "hi" ? category.nameHi : category.nameEn) : ""}
@@ -57,6 +59,18 @@ export default function MyBusinessPage() {
                   </small>
                 </div>
               </div>
+
+              {listing.needsReconfirmation && listing.status === "active" && (
+                <div className="mt-3 rounded-lg bg-[var(--ac)]/20 p-2 text-sm">
+                  <p>Still getting work on GaonSetu? Confirm you&apos;re active, or this listing will pause automatically.</p>
+                  <button
+                    onClick={() => confirmStillActive(listing.id)}
+                    className="mt-2 bg-[var(--pr)] font-semibold text-[var(--pi)]"
+                  >
+                    Yes, still active
+                  </button>
+                </div>
+              )}
 
               <div className="mt-3 flex gap-2">
                 <button
@@ -76,10 +90,6 @@ export default function MyBusinessPage() {
                   {listing.status === "active" ? "Pause" : "Resume"}
                 </button>
               </div>
-
-              <p className="mt-2 text-sm text-[var(--mu)]">
-                Contact-reveal counts arrive with Stage 5.
-              </p>
             </div>
           );
         })}

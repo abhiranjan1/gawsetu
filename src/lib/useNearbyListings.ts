@@ -20,6 +20,7 @@ export type NearbyListing = {
   villageId: string;
   homeService: boolean;
   availableToday: boolean;
+  verified: boolean;
   distanceKm: number;
 };
 
@@ -82,6 +83,7 @@ export function useNearbyListings(
             villageId: data.village_id,
             homeService: !!data.home_service,
             availableToday: !!data.available_today,
+            verified: !!data.verified,
             distanceKm: distance,
           });
         }

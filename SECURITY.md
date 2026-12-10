@@ -22,6 +22,12 @@ checklist, not more code).
   camera/mic access beyond what Storage's upload `<input>` needs).
 - [x] Storage uploads are capped at 1 MB and restricted to jpeg/png/webp
   (`storage.rules`), and compressed client-side before that cap is even hit.
+- [x] Age (18+) confirmation and Terms/Privacy acceptance, recorded with a
+  version on the profile doc, are required before the login screen will even
+  send an OTP (`src/app/login/page.tsx`).
+- [x] Self-service account deletion (DPDP Act 2023's right to erasure): the
+  `deleteAccount` Cloud Function removes the profile doc, every listing the
+  user owns (private contact doc and photos included), and disables sign-in.
 
 ## To do once, against your real project
 
@@ -47,9 +53,12 @@ checklist, not more code).
 - [ ] **Review `functions/` Cloud Function logs** after a few days of real
   traffic for repeated `resource-exhausted` (daily limit hit) or
   `not-found` errors, which usually mean a UX problem, not an attack.
-- [ ] **Legal**: Terms of Service, Privacy Policy and the DPDP Act 2023
-  consent notice, reviewed by a lawyer, linked from the login screen —
-  this repo has no legal copy in it yet.
+- [ ] **Legal**: `/legal/terms` and `/legal/privacy` are drafts (both
+  pages say so at the top) covering the shape a lawyer needs to review —
+  age/eligibility, what's collected, how phone numbers are protected,
+  deletion rights, grievance officer — but the wording itself, and the two
+  `[Name, email and address]` placeholders, need a real review before
+  public launch.
 - [ ] **Have a second person review `firestore.rules` and `storage.rules`**
   line by line before the first real seller's phone number goes into
   Firestore. Rules bugs are the single highest-cost mistake to ship here.

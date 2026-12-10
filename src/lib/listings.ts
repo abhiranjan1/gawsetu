@@ -37,6 +37,7 @@ export type Listing = {
   photoUrls: string[];
   status: "active" | "paused" | "removed";
   verified: boolean;
+  needsReconfirmation: boolean;
   createdAt: unknown;
 };
 
@@ -86,6 +87,8 @@ export async function createListing(
     status: "active",
     verified: false,
     plan: "free",
+    needs_reconfirmation: false,
+    reconfirmation_requested_at: null,
     search_text: `${input.businessName} ${input.tags.join(" ")}`.toLowerCase(),
     created_at: serverTimestamp(),
     last_active_at: serverTimestamp(),
@@ -131,6 +134,7 @@ function fromDoc(id: string, data: Record<string, unknown>): Listing {
     photoUrls: (data.photo_urls as string[]) ?? [],
     status: (data.status as Listing["status"]) ?? "active",
     verified: !!data.verified,
+    needsReconfirmation: !!data.needs_reconfirmation,
     createdAt: data.created_at,
   };
 }
@@ -161,12 +165,32 @@ export function useMyListings(ownerId: string | undefined) {
 }
 
 export async function setAvailableToday(listingId: string, value: boolean) {
-  await updateDoc(doc(db, "listings", listingId), { available_today: value });
+  // Any deliberate action on your own listing is proof the seller is still
+  // around — bump last_active_at so the stale-listing check (see
+  // functions/src/stale.ts) doesn't flag someone who's clearly still here.
+  await updateDoc(doc(db, "listings", listingId), {
+    available_today: value,
+    last_active_at: serverTimestamp(),
+  });
 }
 
 export async function setListingStatus(
   listingId: string,
   status: "active" | "paused"
 ) {
-  await updateDoc(doc(db, "listings", listingId), { status });
+  await updateDoc(doc(db, "listings", listingId), {
+    status,
+    last_active_at: serverTimestamp(),
+  });
+}
+
+/** The "Yes, still active" tap on the My business screen's reconfirmation
+ * banner (see src/app/mine/page.tsx) — clears the flag the stale-listing
+ * Cloud Function set and resets its clock. */
+export async function confirmStillActive(listingId: string) {
+  await updateDoc(doc(db, "listings", listingId), {
+    needs_reconfirmation: false,
+    reconfirmation_requested_at: null,
+    last_active_at: serverTimestamp(),
+  });
 }

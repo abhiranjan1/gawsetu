@@ -45,6 +45,7 @@ export function ListingCard({
         <span className="text-2xl">{category?.icon ?? "❔"}</span>
         <div className="flex-1">
           <b>{listing.businessName}</b>
+          {listing.verified && <span className="ml-1" title="Verified by admin">✅</span>}
         </div>
         <b>≈ {Math.round(listing.distanceKm)} km</b>
       </div>

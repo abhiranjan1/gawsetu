@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   signInWithPhoneNumber,
   type ConfirmationResult,
 } from "firebase/auth";
-import { auth, getRecaptchaVerifier } from "@/lib/firebase";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { auth, db, getRecaptchaVerifier } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
+
+const CONSENT_VERSION = "v1-2026-12";
 
 const MOBILE_RE = /^[6-9]\d{9}$/;
 
@@ -31,6 +35,8 @@ export default function LoginPage() {
   const [confirmation, setConfirmation] = useState<ConfirmationResult | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const recaptchaContainer = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,6 +47,10 @@ export default function LoginPage() {
     setError("");
     if (!MOBILE_RE.test(mobile)) {
       setError(t("invalidMobile"));
+      return;
+    }
+    if (!ageConfirmed || !termsAccepted) {
+      setError(t("consentRequired"));
       return;
     }
     setBusy(true);
@@ -60,7 +70,20 @@ export default function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      await confirmation.confirm(otp);
+      const credential = await confirmation.confirm(otp);
+      // DPDP Act 2023: record the age-18+ confirmation and Terms/Privacy
+      // acceptance the person just gave, with a version so a future policy
+      // change can ask again. Merge-write so this never races or conflicts
+      // with AuthProvider's own profile-doc write.
+      await setDoc(
+        doc(db, "profiles", credential.user.uid),
+        {
+          is_18_plus: true,
+          consent_version: CONSENT_VERSION,
+          consented_at: serverTimestamp(),
+        },
+        { merge: true }
+      );
       // onAuthStateChanged in AuthProvider takes it from here (profile doc,
       // redirect via the effect above).
     } catch {
@@ -110,6 +133,38 @@ export default function LoginPage() {
         </>
       )}
 
+      {!confirmation && (
+        <div className="mt-4 flex flex-col gap-2 text-sm">
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              checked={ageConfirmed}
+              onChange={(e) => setAgeConfirmed(e.target.checked)}
+              className="mt-1"
+            />
+            <span>{t("consentAge")}</span>
+          </label>
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(e) => setTermsAccepted(e.target.checked)}
+              className="mt-1"
+            />
+            <span>
+              {t("consentTermsPrefix")}{" "}
+              <Link href="/legal/terms" target="_blank" className="underline">
+                {t("termsLink")}
+              </Link>{" "}
+              {t("consentTermsJoin")}{" "}
+              <Link href="/legal/privacy" target="_blank" className="underline">
+                {t("privacyLink")}
+              </Link>
+            </span>
+          </label>
+        </div>
+      )}
+
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
       <div className="mt-4">
@@ -124,7 +179,7 @@ export default function LoginPage() {
         ) : (
           <button
             onClick={sendOtp}
-            disabled={busy}
+            disabled={busy || !ageConfirmed || !termsAccepted}
             className="w-full bg-[var(--pr)] font-semibold text-[var(--pi)]"
           >
             {t("sendOtp")}
