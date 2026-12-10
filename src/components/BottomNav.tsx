@@ -8,6 +8,7 @@ const items = [
   { href: "/home", key: "home", emoji: "🏠" },
   { href: "/add", key: "add", emoji: "➕" },
   { href: "/mine", key: "mine", emoji: "🗂️" },
+  { href: "/profile", key: "profile", emoji: "👤" },
 ] as const;
 
 export function BottomNav() {

@@ -11,6 +11,10 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
     // profiles/{uid} — a user reads/writes only their own profile.
     match /profiles/{uid} {
       allow read, write: if isOwner(uid);
@@ -30,13 +34,20 @@ service cloud.firestore {
     match /listings/{id} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.owner_id == request.auth.uid;
-      allow update, delete: if isSignedIn() && resource.data.owner_id == request.auth.uid;
+      allow update, delete: if isSignedIn() && (resource.data.owner_id == request.auth.uid || isAdmin());
 
       // listings/{id}/private/contact — contact_phone, whatsapp_number.
-      // Never readable by any client. Only a Cloud Function running with
-      // the Admin SDK (which bypasses these rules) can read this path.
+      // The owner can read/write their own (they typed it in; they may need
+      // to edit it later) — but nobody else, ever, from the client. A
+      // consumer gets the number only through the reveal Cloud Function
+      // (Stage 5), which uses the Admin SDK and bypasses these rules.
       match /private/{doc} {
-        allow read, write: if false;
+        allow read, update: if isSignedIn()
+          && get(/databases/$(database)/documents/listings/$(id)).data.owner_id == request.auth.uid;
+        allow create: if isSignedIn()
+          && request.resource.data.keys().hasOnly(["contact_phone", "whatsapp_number"])
+          && get(/databases/$(database)/documents/listings/$(id)).data.owner_id == request.auth.uid;
+        allow delete: if false;
       }
     }
 
@@ -45,11 +56,13 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // reports/{id} — any signed-in user may file a report; only Cloud
-    // Functions / admins resolve them.
+    // reports/{id} — any signed-in user may file a report; only admins
+    // (and the onReportCreated Cloud Function, via the Admin SDK) read or
+    // resolve them.
     match /reports/{id} {
       allow create: if isSignedIn() && request.resource.data.reporter_id == request.auth.uid;
-      allow read, update, delete: if false;
+      allow read, update: if isAdmin();
+      allow delete: if false;
     }
 
     // search_events/{id} — logged client-side for the unmet-demand report;
@@ -59,8 +72,15 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
-    // admin_audit_log — Cloud Functions only.
+    // admin_audit_log — written only by Cloud Functions; any admin may read it.
     match /admin_audit_log/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // reveal_counters/{uid_date} — the revealContact function's per-user
+    // daily rate-limit counter. Cloud Functions only.
+    match /reveal_counters/{id} {
       allow read, write: if false;
     }
   }

@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -42,12 +43,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const unsubscribeProfileRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     connectEmulatorsOnce();
     initAppCheckOnce();
 
     const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      // A previous user's profile listener (if any) is no longer valid —
+      // onAuthStateChanged's own return value is ignored by Firebase, so
+      // this has to be torn down explicitly or it leaks on every sign-in.
+      unsubscribeProfileRef.current?.();
+      unsubscribeProfileRef.current = null;
+
       setUser(firebaseUser);
       if (!firebaseUser) {
         setProfile(null);
@@ -74,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         { merge: true }
       );
 
-      const unsubscribeProfile = onSnapshot(ref, (snap) => {
+      unsubscribeProfileRef.current = onSnapshot(ref, (snap) => {
         const data = snap.data();
         setProfile({
           phone: data?.phone ?? firebaseUser.phoneNumber ?? null,
@@ -83,11 +91,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         setLoading(false);
       });
-
-      return () => unsubscribeProfile();
     });
 
-    return () => unsubscribeAuth();
+    return () => {
+      unsubscribeAuth();
+      unsubscribeProfileRef.current?.();
+    };
   }, []);
 
   async function logout() {

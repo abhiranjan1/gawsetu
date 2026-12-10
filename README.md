@@ -3,28 +3,52 @@
 A free, voice-enabled, Hindi + English directory that connects villagers with
 nearby sellers and service providers. Built with Next.js + Firebase.
 
-This repo currently has:
+This repo currently has, end to end:
 
 - **Stage 1 — Foundation and login**: language switch, phone-OTP sign-in
   (Firebase Authentication), a `profiles/{uid}` Firestore document created on
-  first login, and the bottom-nav shell (Home / Add my business / My
-  business).
+  first login, and the bottom-nav shell.
 - **Stage 2 — Categories**: the starter taxonomy (12 categories, carried over
   from the prototype's vetted Hindi names/synonyms), a seed script, the Home
-  icon grid reading live from Firestore, a category page that lists
-  sub-categories, and a minimal admin CRUD page at `/admin/categories`
-  (gated on an `admin` custom claim that Stage 6 grants).
+  icon grid reading live from Firestore, and category/sub-category pages.
+- **Stage 3 — Seller signup**: the 4-step "Add my business" form (category,
+  details, location, contact + up to 3 photos, compressed client-side before
+  upload), and "My business" with an Available-today toggle and pause/resume.
+- **Stage 4 — Search & radius**: geohash-based nearby search
+  (`geofire-common`), radius/available-today/home-service filter chips, and
+  voice + text search with fuzzy category matching (ported from the
+  prototype's dice-coefficient matcher) and the confirm-card / chip-choice UX.
+- **Stage 5 — Contact reveal & safety**: a `functions/` Cloud Functions
+  project with `revealContact` (the only place a phone number is ever sent to
+  a client — rate-limited to 30/day per user, logs `contact_events`), and
+  `onReportCreated` (auto-pauses a listing at 3 open reports).
+- **Stage 6 — Admin panel**: `/admin/reports` (resolve open reports),
+  `/admin/listings` (pause/verify/remove any listing), `/admin/categories`
+  (Stage 2's CRUD) — all gated on an `admin` custom claim, granted via the
+  `grantAdmin` Cloud Function (see "Granting your first admin" below).
+- **Stage 7 — Polish & security**: generated PWA/app icons and favicon,
+  security headers (`next.config.mjs`), `not-found`/`error`/`loading`
+  screens, and `SECURITY.md` — a concrete pre-launch checklist of what's
+  already enforced in code versus what still needs doing against your real
+  Firebase project (App Check, rules review, a real-device Phone Auth test).
+- **Stage 8 — Android & iOS (Capacitor)**: `capacitor.config.ts` wraps the
+  deployed PWA in a thin native shell for the Play Store / App Store — see
+  "Android & iOS" below for the one-time setup once Stage 7's checklist is
+  done and the app is deployed.
 
-Everything else — the seller form, radius + voice search, contact reveal,
-the rest of the admin panel — comes in later stages, in the order laid out in
-the project's planning doc.
+**Intentionally not here yet** — the **unmet-demand report** (aggregating
+`search_events` into "searched for, found nothing" stats) is real but unread
+data today — turning it into a dashboard needs either a scheduled Cloud
+Function or a BigQuery export + a query, which is worth building once
+there's enough real search volume to make the report mean something, rather
+than guessing at its shape now.
 
 ## 1. Create the Firebase project
 
 1. Go to the [Firebase console](https://console.firebase.google.com) → Add project.
 2. Upgrade it to the **Blaze** (pay-as-you-go) plan — required for Phone Auth
-   at volume and for Cloud Functions' outbound networking. You still pay
-   nothing until you exceed the free quotas.
+   at volume and for Cloud Functions. You still pay nothing until you exceed
+   the free quotas.
 3. Enable, in the console:
    - **Authentication** → Sign-in method → **Phone**
    - **Firestore Database** → Create database → **Native mode**, region
@@ -32,7 +56,7 @@ the project's planning doc.
    - **Storage**
    - **App Check** (Apps → App Check) — register reCAPTCHA v3 for the web app
 4. Add a **Web app** (</> icon) in Project settings → General → Your apps.
-   Copy the config values into `.env.local` (see step 2 below).
+   Copy the config values into `.env.local` (see step 2).
 
 ## 2. Local setup
 
@@ -43,17 +67,15 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 — you should see the language switch and the
-phone-OTP login screen. Phone Auth on `localhost` needs either a real test
-phone number (Authentication → Sign-in method → Phone → Phone numbers for
-testing) or the Firebase emulators (next).
+Open http://localhost:3000 — language switch and phone-OTP login. Phone Auth
+on `localhost` needs either a real test phone number (Authentication →
+Sign-in method → Phone → Phone numbers for testing) or the emulators (next).
 
-Once you can sign in, seed the category list so the Home screen's icon grid
-has something to show:
+Seed the category list once you can sign in:
 
 ```bash
 # Firebase console → Project settings → Service accounts → Generate new
-# private key → save the file as serviceAccountKey.json in the project root
+# private key → save as serviceAccountKey.json in the project root
 npm run seed:categories
 ```
 
@@ -81,40 +103,113 @@ and in another:
 npm run dev
 ```
 
-The emulator UI (printed in the terminal) lets you see Firestore documents
-and Auth users as you click through the app, and OTPs in the emulator are
-fake/instant — no real SMS is sent.
+The emulator UI (printed in the terminal) shows Firestore documents, Auth
+users and Functions logs as you click through the app; OTPs in the emulator
+are fake/instant.
 
-## 4. Deploying
+## 4. Cloud Functions (Stage 5)
 
 ```bash
-firebase deploy --only firestore:rules,firestore:indexes,storage
+cd functions
+npm install
+cd ..
+firebase deploy --only functions
+```
+
+`revealContact` and `onReportCreated` both run in `asia-south1` to match
+Firestore. Watch them with `cd functions && npm run logs`.
+
+## 5. Granting your first admin
+
+The `grantAdmin` Cloud Function only works for someone who's already an
+admin — on purpose, so a client can't grant itself the claim. Bootstrap the
+very first one directly with the Admin SDK:
+
+1. Sign in once in the app with the phone number that should be the first
+   admin (so the Auth user exists), and note its UID (Authentication tab in
+   the console, or the `profiles` doc id in Firestore).
+2. Make sure `serviceAccountKey.json` is in the project root (step 2).
+3. `npm run grant:first-admin -- <uid>`
+4. That account signs out and back in (or just waits for its ID token to
+   refresh, ~1 hour) and then `/profile` shows an "Admin panel" link.
+
+Every admin after that, grant from inside the app by calling the
+`grantAdmin` function with the new user's UID. There's no UI button for this
+yet (it's a short list of people, so the browser console is fine for now):
+while signed in as an existing admin, open devtools on the deployed app and
+run the Cloud Function via the Firebase SDK already loaded on the page.
+
+## 6. Deploying
+
+```bash
+firebase deploy --only firestore:rules,firestore:indexes,storage,functions
 ```
 
 Hosting (the Next.js app itself) is deployed via Firebase App Hosting — see
 the Firebase console → Build → App Hosting → connect this GitHub repo, which
 gives you automatic deploys on push to `main`.
 
+Before opening this to real sellers, go through `SECURITY.md`.
+
+## 7. Android & iOS (Capacitor)
+
+Do this once the app is deployed (step 6) and you've been through
+`SECURITY.md` — Capacitor wraps the *deployed* site, so there's nothing to
+wrap until it's live somewhere.
+
+```bash
+npm install   # picks up @capacitor/core + the devDependencies below
+npx cap init  # if it asks, app name "GaonSetu", app id "in.gaonsetu.app" — matches capacitor.config.ts
+```
+
+Edit `capacitor.config.ts` and replace `server.url` with your real deployed
+domain, then:
+
+```bash
+npx cap add android   # needs Android Studio installed
+npx cap add ios       # needs Xcode, macOS only
+npm run cap:sync
+npx cap open android  # or: npx cap open ios
+```
+
+That opens the native project in Android Studio / Xcode, where you set the
+app icon (use `public/icons/icon-512.png` as the source), version number,
+and signing config, and build the `.aab` / archive for the Play Store / App
+Store. Native push notifications (Firebase Cloud Messaging) and a native
+geolocation prompt both need their platform's Firebase config file dropped
+into the native project — `google-services.json` for Android,
+`GoogleService-Info.plist` for iOS — the same files from step 1.3 in the
+Firebase console.
+
 ## Project structure
 
 ```
 src/
-  app/            Next.js App Router pages (login, home, add, mine)
-  components/      AuthProvider (Firebase Auth + profile doc), BottomNav
-  lib/firebase.ts  Firebase client SDK init (Auth, Firestore, Storage, App Check)
-  i18n/            next-intl config (Hindi default, English toggle)
-  messages/        hi.json / en.json translation strings
-firestore.rules    Security rules — profiles are owner-only; listing contact
-                    details live in a private subcollection no client can read
-storage.rules      Seller photo uploads: image-only, 1 MB cap
+  app/
+    login, home, add, mine, profile       consumer + seller screens
+    c/[id]                                category results (radius search)
+    admin/reports, admin/listings,
+    admin/categories                       admin panel (gated on admin claim)
+    not-found.tsx, error.tsx, loading.tsx  Stage 7 polish
+  components/   AuthProvider (Auth + profile + admin claim), BottomNav, ListingCard
+  lib/
+    firebase.ts        Firebase client SDK init
+    categories.ts       taxonomy + live Firestore hook
+    listings.ts         seller's own listings: create, list, toggle
+    useNearbyListings.ts  geohash radius search (consumer side)
+    match.ts            fuzzy voice/text → category matching
+    geo.ts, photo.ts, villages.ts, useUserLocation.ts, searchEvents.ts, reports.ts
+    functions.ts         calls the Cloud Functions below
+functions/
+  src/reveal.ts      revealContact — the only path to a phone number
+  src/reports.ts     onReportCreated — auto-pause at 3 open reports
+  src/admin.ts       grantAdmin / revokeAdmin — custom claims
+scripts/
+  seed-categories.mjs       seeds the taxonomy
+  grant-first-admin.mjs     bootstraps the first admin claim
+firestore.rules      profiles/listings owner-only; contact info never
+                     client-readable; admin claim needed for moderation
+storage.rules        seller photo uploads: image-only, 1 MB cap
+capacitor.config.ts   Android/iOS native shell (Stage 8)
+SECURITY.md           pre-launch checklist
 ```
-
-## Why some things aren't here yet
-
-- **Radius search** needs the `geofire-common` geohashing approach (already a
-  dependency in `package.json`) — arriving with the category/listings stages.
-- **Reveal of phone numbers** is a Cloud Function, not a client Firestore
-  read — the `functions/` directory and that endpoint come with the
-  contact-reveal stage.
-- **Seller fee / billing** stays switched off until after the pilot, per the
-  product plan.
