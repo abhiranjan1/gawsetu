@@ -14,21 +14,35 @@ import {
 // All values come from NEXT_PUBLIC_ env vars (see .env.local.example).
 // Never put Firebase Admin / service-account credentials here — this file
 // ships to the browser.
+const useEmulators = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true";
+const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-gawsetu";
+
+// getAuth() below throws auth/invalid-api-key synchronously on an empty
+// string — it needs *a* well-formed value, never a real one, before it'll
+// even let connectAuthEmulator() redirect it. So against the emulators,
+// fall back to safe dummy values for anything left blank, rather than
+// depending on every .env.local being filled in correctly.
 const firebaseConfig: FirebaseOptions = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || (useEmulators ? "demo-api-key" : undefined),
+  authDomain:
+    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ||
+    (useEmulators ? `${projectId}.firebaseapp.com` : undefined),
+  projectId,
+  storageBucket:
+    process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET ||
+    (useEmulators ? `${projectId}.appspot.com` : undefined),
+  messagingSenderId:
+    process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID ||
+    (useEmulators ? "000000000000" : undefined),
+  appId:
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID ||
+    (useEmulators ? "1:000000000000:web:demo0000000000000000" : undefined),
 };
 
 export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
-
-const useEmulators = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true";
 
 let emulatorsConnected = false;
 export function connectEmulatorsOnce() {
