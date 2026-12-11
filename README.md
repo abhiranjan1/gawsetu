@@ -62,7 +62,44 @@ cover only a few hours, move the aggregation to a scheduled Cloud Function
 (writing daily rollups) or a BigQuery export, rather than scaling the
 client-side read.
 
-## 1. Create the Firebase project
+## 1. Run it locally right now (no Firebase project needed)
+
+`.firebaserc` points at `demo-gawsetu` — a `demo-` project id is a Firebase
+convention for emulator-only use, so this runs fully offline: no real
+Firebase project, no `firebase login`, no billing, no Google account at all.
+This is the fastest way to actually see the app running.
+
+```bash
+npm install -g firebase-tools   # once
+cp .env.local.example .env.local   # already defaults to the emulators
+npm install
+```
+
+Then, in one terminal:
+
+```bash
+npm run emulators
+```
+
+and in another:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000 — language switch, phone-OTP login (OTPs are
+fake/instant against the emulator, any 6 digits work), search, seller
+signup. The emulator UI (URL printed in the terminal, usually
+http://127.0.0.1:4000) shows Firestore documents, Auth users and Functions
+logs live as you click through.
+
+Seed the starter categories once (either terminal, while the emulators are running):
+
+```bash
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm run seed:categories
+```
+
+## 2. Create a real Firebase project (needed to deploy or go live)
 
 1. Go to the [Firebase console](https://console.firebase.google.com) → Add project.
 2. Upgrade it to the **Blaze** (pay-as-you-go) plan — required for Phone Auth
@@ -75,58 +112,14 @@ client-side read.
    - **Storage**
    - **App Check** (Apps → App Check) — register reCAPTCHA v3 for the web app
 4. Add a **Web app** (</> icon) in Project settings → General → Your apps.
-   Copy the config values into `.env.local` (see step 2).
+   Copy the config values into `.env.local`, replacing the `demo-gawsetu`
+   project id and setting `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=false`.
+5. `firebase login`, then `firebase use --add` from the project root and
+   pick this project — this is what `firebase deploy` (section 5) and
+   `npm run seed:categories` (without the `FIRESTORE_EMULATOR_HOST` prefix
+   above) will target from then on.
 
-## 2. Local setup
-
-```bash
-cp .env.local.example .env.local
-# paste in the values Firebase gave you in step 1.4
-npm install
-npm run dev
-```
-
-Open http://localhost:3000 — language switch and phone-OTP login. Phone Auth
-on `localhost` needs either a real test phone number (Authentication →
-Sign-in method → Phone → Phone numbers for testing) or the emulators (next).
-
-Seed the category list once you can sign in:
-
-```bash
-# Firebase console → Project settings → Service accounts → Generate new
-# private key → save as serviceAccountKey.json in the project root
-npm run seed:categories
-```
-
-(Against the emulators instead, skip the service account and set
-`FIRESTORE_EMULATOR_HOST=127.0.0.1:8080` before running the same command.)
-
-## 3. Running against the Firebase emulators (recommended while developing)
-
-```bash
-npm install -g firebase-tools   # once
-firebase login
-firebase use --add              # pick the project you created in step 1
-```
-
-Set `NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true` in `.env.local`, then in one
-terminal:
-
-```bash
-npm run emulators
-```
-
-and in another:
-
-```bash
-npm run dev
-```
-
-The emulator UI (printed in the terminal) shows Firestore documents, Auth
-users and Functions logs as you click through the app; OTPs in the emulator
-are fake/instant.
-
-## 4. Cloud Functions (Stage 5)
+## 3. Cloud Functions (Stage 5)
 
 ```bash
 cd functions
@@ -146,7 +139,7 @@ Scheduler and Cloud Pub/Sub APIs enabled on the project, which
 already (Blaze plan, already required above, covers the small Scheduler
 cost).
 
-## 5. Granting your first admin
+## 4. Granting your first admin
 
 The `grantAdmin` Cloud Function only works for someone who's already an
 admin — on purpose, so a client can't grant itself the claim. Bootstrap the
@@ -155,7 +148,9 @@ very first one directly with the Admin SDK:
 1. Sign in once in the app with the phone number that should be the first
    admin (so the Auth user exists), and note its UID (Authentication tab in
    the console, or the `profiles` doc id in Firestore).
-2. Make sure `serviceAccountKey.json` is in the project root (step 2).
+2. Firebase console → Project settings → Service accounts → Generate new
+   private key → save as `serviceAccountKey.json` in the project root
+   (gitignored; never commit it).
 3. `npm run grant:first-admin -- <uid>`
 4. That account signs out and back in (or just waits for its ID token to
    refresh, ~1 hour) and then `/profile` shows an "Admin panel" link.
@@ -166,7 +161,7 @@ yet (it's a short list of people, so the browser console is fine for now):
 while signed in as an existing admin, open devtools on the deployed app and
 run the Cloud Function via the Firebase SDK already loaded on the page.
 
-## 6. Deploying
+## 5. Deploying
 
 ```bash
 firebase deploy --only firestore:rules,firestore:indexes,storage,functions
@@ -178,7 +173,7 @@ gives you automatic deploys on push to `main`. This is separate from, and
 doesn't need, the GitHub Actions workflow below — App Hosting watches the
 repo directly, no CI config required.
 
-### 6a. Automating rules/indexes/functions with GitHub Actions
+### 5a. Automating rules/indexes/functions with GitHub Actions
 
 Everything in the `firebase deploy` command above (not Hosting — that's
 App Hosting's job, above) can deploy itself on every push to `main` via
@@ -203,9 +198,9 @@ App Hosting's job, above) can deploy itself on every push to `main` via
 
 Before opening this to real sellers, go through `SECURITY.md`.
 
-## 7. Android & iOS (Capacitor)
+## 6. Android & iOS (Capacitor)
 
-Do this once the app is deployed (step 6) and you've been through
+Do this once the app is deployed (step 5) and you've been through
 `SECURITY.md` — Capacitor wraps the *deployed* site, so there's nothing to
 wrap until it's live somewhere.
 
@@ -230,8 +225,9 @@ and signing config, and build the `.aab` / archive for the Play Store / App
 Store. Native push notifications (Firebase Cloud Messaging) and a native
 geolocation prompt both need their platform's Firebase config file dropped
 into the native project — `google-services.json` for Android,
-`GoogleService-Info.plist` for iOS — the same files from step 1.3 in the
-Firebase console.
+`GoogleService-Info.plist` for iOS. Register an Android/iOS app for each
+platform in the Firebase console (Project settings → General → Your apps →
+Add app), which is where each file is downloaded from.
 
 ## Project structure
 
