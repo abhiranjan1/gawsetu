@@ -1,0 +1,52 @@
+# Firebase App Hosting configuration.
+# https://firebase.google.com/docs/app-hosting/configure
+#
+# Without this file, the build environment has none of the
+# NEXT_PUBLIC_FIREBASE_* variables that src/lib/firebase.ts needs, and
+# getAuth(app) throws auth/invalid-api-key the instant that module is
+# imported — which happens during `next build`'s static page generation,
+# not just at runtime. These values are the public Firebase Web SDK config
+# for the gawsetu project (safe to publish: Firebase access is controlled
+# by Security Rules, not by keeping this key secret).
+env:
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: "AIzaSyC7iUUSxRpCZkV9JwDeHplJOFB2WVCI6Pw"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: "gawsetu.firebaseapp.com"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: "gawsetu"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: "gawsetu.firebasestorage.app"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "419731716577"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:419731716577:web:6107de97c68599782bbaa0"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  - variable: NEXT_PUBLIC_USE_FIREBASE_EMULATORS
+    value: "false"
+    availability:
+      - BUILD
+      - RUNTIME
