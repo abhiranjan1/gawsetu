@@ -66,7 +66,19 @@ export function initAppCheckOnce() {
 }
 
 // Firebase Phone Auth needs an invisible reCAPTCHA container in the DOM.
-// Call this once, right before signInWithPhoneNumber.
+// A RecaptchaVerifier renders a grecaptcha widget into its container the
+// first time it's used — constructing a second one against the same
+// container (e.g. the user retries sendOtp() after an error, or clicks
+// Send OTP twice before the button disables) throws "reCAPTCHA has
+// already been rendered in this element." Cache one instance per
+// container and reuse it instead of constructing a fresh one on every
+// call.
+const recaptchaVerifiers = new Map<string, RecaptchaVerifier>();
+
 export function getRecaptchaVerifier(containerId: string) {
-  return new RecaptchaVerifier(auth, containerId, { size: "invisible" });
+  const existing = recaptchaVerifiers.get(containerId);
+  if (existing) return existing;
+  const verifier = new RecaptchaVerifier(auth, containerId, { size: "invisible" });
+  recaptchaVerifiers.set(containerId, verifier);
+  return verifier;
 }
