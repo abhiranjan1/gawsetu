@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useLocale } from "next-intl";
+import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { ListingCard } from "@/components/ListingCard";
 import { useCategories } from "@/lib/categories";
@@ -48,6 +49,7 @@ function CategoryResults() {
 
   return (
     <>
+      <AppHeader />
       <main className="mx-auto max-w-[560px] p-[14px]">
         {categoriesLoading && <p className="text-[var(--mu)]">…</p>}
         {!categoriesLoading && !category && <p className="text-[var(--mu)]">Category not found.</p>}

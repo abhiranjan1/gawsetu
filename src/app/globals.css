@@ -13,6 +13,10 @@
   --ln: #d5dbe8;
   --ch: #e4e9f5;
   --wa: #1a8a4a;
+  /* Brand header bar — stays the same periwinkle in both light and dark mode. */
+  --hd: #8ea3ea;
+  --hdInk: #1c2233;
+  --hdBtn: #aebdf3;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useAuth } from "@/components/AuthProvider";
+import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { deleteAccount } from "@/lib/functions";
 
@@ -42,6 +43,7 @@ export default function ProfilePage() {
 
   return (
     <>
+      <AppHeader />
       <main className="mx-auto max-w-[560px] p-[14px]">
         <h2 className="text-xl font-semibold">Profile</h2>
         <p className="mt-2 text-[var(--mu)]">{user.phoneNumber}</p>

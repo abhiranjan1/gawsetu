@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useAuth } from "@/components/AuthProvider";
+import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { useCategories, type Category } from "@/lib/categories";
 import { useUserLocation } from "@/lib/useUserLocation";
@@ -91,6 +92,7 @@ export default function HomePage() {
 
   return (
     <>
+      <AppHeader />
       <main className="mx-auto max-w-[560px] p-[14px]">
         <p className="text-[var(--mu)]">{t("tagline")}</p>
 
@@ -167,13 +169,15 @@ export default function HomePage() {
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
           {[5, 10, 25, 50].map((r) => (
             <button
               key={r}
               onClick={() => setRadius(r)}
-              className={`rounded-full px-4 py-2 text-sm ${
-                r === radius ? "bg-[var(--pr)] text-[var(--pi)]" : "bg-[var(--ch)]"
+              className={`min-h-[44px] rounded-full border-0 px-5 py-2 text-[15px] font-semibold ${
+                r === radius
+                  ? "bg-[var(--pr)] text-[var(--pi)]"
+                  : "bg-[var(--ch)] text-[var(--ink)]"
               }`}
             >
               {r} km
@@ -181,7 +185,7 @@ export default function HomePage() {
           ))}
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-[10px]">
+        <div className="mt-4 grid grid-cols-3 gap-3">
           {categoriesLoading && <p className="col-span-3 text-sm text-[var(--mu)]">…</p>}
           {!categoriesLoading && categories.length === 0 && (
             <p className="col-span-3 text-sm text-[var(--mu)]">
@@ -194,11 +198,11 @@ export default function HomePage() {
               <button
                 key={c.id}
                 onClick={() => openCategory(c.id)}
-                className="flex h-auto flex-col items-center gap-[2px] rounded-xl border border-[var(--ln)] bg-[var(--cd)] p-3 text-center text-[15px] leading-tight text-[var(--ink)]"
+                className="flex h-auto flex-col items-center gap-1 rounded-2xl border border-[var(--ln)] bg-[var(--cd)] px-2 py-4 text-center text-[16px] font-semibold leading-tight text-[var(--ink)]"
               >
-                <span className="text-3xl">{c.icon}</span>
+                <span className="text-4xl">{c.icon}</span>
                 <span>{locale === "hi" ? c.nameHi : c.nameEn}</span>
-                <small className="text-[var(--mu)]">
+                <small className="font-normal text-[var(--mu)]">
                   {locale === "hi" ? c.nameEn : c.nameHi}
                 </small>
               </button>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useAuth } from "@/components/AuthProvider";
+import { AppHeader } from "@/components/AppHeader";
 import { BottomNav } from "@/components/BottomNav";
 import { useCategories } from "@/lib/categories";
 import {
@@ -22,6 +23,7 @@ export default function MyBusinessPage() {
 
   return (
     <>
+      <AppHeader />
       <main className="mx-auto max-w-[560px] p-[14px]">
         <h2 className="text-xl font-semibold">My business</h2>
 
