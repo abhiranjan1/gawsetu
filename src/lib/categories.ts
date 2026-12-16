@@ -40,6 +40,18 @@ export const STARTER_CATEGORIES: Omit<Category, "id">[] = [
   { parentId: null, nameEn: "Clinic", nameHi: "क्लीनिक", icon: "🏥", synonyms: ["clinic", "doctor", "dawai", "medical", "डॉक्टर", "दवा"], sortOrder: 9, isActive: true },
   { parentId: null, nameEn: "Repair", nameHi: "रिपेयर", icon: "📱", synonyms: ["repair", "mobile", "fridge", "mechanic", "मोबाइल", "मरम्मत"], sortOrder: 10, isActive: true },
   { parentId: null, nameEn: "Tailor", nameHi: "दर्जी", icon: "✂️", synonyms: ["tailor", "darzi", "सिलाई"], sortOrder: 11, isActive: true },
+  { parentId: null, nameEn: "Carpenter", nameHi: "बढ़ई", icon: "🪚", synonyms: ["carpenter", "badhai", "बढई", "furniture", "फर्नीचर", "लकड़ी का काम"], sortOrder: 12, isActive: true },
+  { parentId: null, nameEn: "Painter", nameHi: "पेंटर", icon: "🎨", synonyms: ["painter", "painting", "rang", "रंग", "पुताई", "putai"], sortOrder: 13, isActive: true },
+  { parentId: null, nameEn: "Sweets Shop", nameHi: "हलवाई / मिठाई की दुकान", icon: "🍬", synonyms: ["halwai", "sweets", "mithai", "मिठाई", "हलवाई", "मिठाई की दुकान"], sortOrder: 14, isActive: true },
+  { parentId: null, nameEn: "Barber / Salon", nameHi: "नाई / सैलून", icon: "💈", synonyms: ["barber", "salon", "nai", "नाई", "सैलून", "hajamat", "हजामत"], sortOrder: 15, isActive: true },
+  { parentId: null, nameEn: "Grocery", nameHi: "किराना दुकान", icon: "🛒", synonyms: ["kirana", "grocery", "किराना", "general store", "जनरल स्टोर"], sortOrder: 16, isActive: true },
+  { parentId: null, nameEn: "Welder", nameHi: "वेल्डर", icon: "🔥", synonyms: ["welder", "welding", "वेल्डिंग", "लोहार", "lohar", "iron work"], sortOrder: 17, isActive: true },
+  { parentId: null, nameEn: "Tent & Decoration", nameHi: "टेंट / शामियाना हाउस", icon: "🎪", synonyms: ["tent house", "shamiyana", "शामियाना", "टेंट", "decoration", "सजावट"], sortOrder: 18, isActive: true },
+  { parentId: null, nameEn: "Photographer", nameHi: "फोटोग्राफर", icon: "📸", synonyms: ["photographer", "photography", "फोटो", "videographer", "वीडियो"], sortOrder: 19, isActive: true },
+  { parentId: null, nameEn: "Priest / Pandit", nameHi: "पंडित / पुजारी", icon: "🙏", synonyms: ["pandit", "priest", "पंडित", "पुजारी", "pooja", "पूजा"], sortOrder: 20, isActive: true },
+  { parentId: null, nameEn: "Vegetable Vendor", nameHi: "सब्जी वाला", icon: "🥬", synonyms: ["sabzi", "vegetable", "सब्जी", "sabziwala", "सब्जी वाला"], sortOrder: 21, isActive: true },
+  { parentId: null, nameEn: "Laundry", nameHi: "धोबी", icon: "👕", synonyms: ["dhobi", "laundry", "धोबी", "इस्त्री", "istri", "press"], sortOrder: 22, isActive: true },
+  { parentId: null, nameEn: "Cobbler", nameHi: "मोची", icon: "👞", synonyms: ["cobbler", "mochi", "मोची", "jutta", "जूता मरम्मत"], sortOrder: 23, isActive: true },
 ];
 
 export function useCategories(activeOnly = true) {

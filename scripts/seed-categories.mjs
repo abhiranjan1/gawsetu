@@ -45,6 +45,18 @@ const STARTER_CATEGORIES = [
   { slug: "clinic", parent_id: null, name_en: "Clinic", name_hi: "क्लीनिक", icon: "🏥", synonyms: ["clinic", "doctor", "dawai", "medical", "डॉक्टर", "दवा"], sort_order: 9, is_active: true },
   { slug: "repair", parent_id: null, name_en: "Repair", name_hi: "रिपेयर", icon: "📱", synonyms: ["repair", "mobile", "fridge", "mechanic", "मोबाइल", "मरम्मत"], sort_order: 10, is_active: true },
   { slug: "tailor", parent_id: null, name_en: "Tailor", name_hi: "दर्जी", icon: "✂️", synonyms: ["tailor", "darzi", "सिलाई"], sort_order: 11, is_active: true },
+  { slug: "carpenter", parent_id: null, name_en: "Carpenter", name_hi: "बढ़ई", icon: "🪚", synonyms: ["carpenter", "badhai", "बढई", "furniture", "फर्नीचर", "लकड़ी का काम"], sort_order: 12, is_active: true },
+  { slug: "painter", parent_id: null, name_en: "Painter", name_hi: "पेंटर", icon: "🎨", synonyms: ["painter", "painting", "rang", "रंग", "पुताई", "putai"], sort_order: 13, is_active: true },
+  { slug: "sweets-shop", parent_id: null, name_en: "Sweets Shop", name_hi: "हलवाई / मिठाई की दुकान", icon: "🍬", synonyms: ["halwai", "sweets", "mithai", "मिठाई", "हलवाई", "मिठाई की दुकान"], sort_order: 14, is_active: true },
+  { slug: "barber-salon", parent_id: null, name_en: "Barber / Salon", name_hi: "नाई / सैलून", icon: "💈", synonyms: ["barber", "salon", "nai", "नाई", "सैलून", "hajamat", "हजामत"], sort_order: 15, is_active: true },
+  { slug: "grocery", parent_id: null, name_en: "Grocery", name_hi: "किराना दुकान", icon: "🛒", synonyms: ["kirana", "grocery", "किराना", "general store", "जनरल स्टोर"], sort_order: 16, is_active: true },
+  { slug: "welder", parent_id: null, name_en: "Welder", name_hi: "वेल्डर", icon: "🔥", synonyms: ["welder", "welding", "वेल्डिंग", "लोहार", "lohar", "iron work"], sort_order: 17, is_active: true },
+  { slug: "tent-decoration", parent_id: null, name_en: "Tent & Decoration", name_hi: "टेंट / शामियाना हाउस", icon: "🎪", synonyms: ["tent house", "shamiyana", "शामियाना", "टेंट", "decoration", "सजावट"], sort_order: 18, is_active: true },
+  { slug: "photographer", parent_id: null, name_en: "Photographer", name_hi: "फोटोग्राफर", icon: "📸", synonyms: ["photographer", "photography", "फोटो", "videographer", "वीडियो"], sort_order: 19, is_active: true },
+  { slug: "priest-pandit", parent_id: null, name_en: "Priest / Pandit", name_hi: "पंडित / पुजारी", icon: "🙏", synonyms: ["pandit", "priest", "पंडित", "पुजारी", "pooja", "पूजा"], sort_order: 20, is_active: true },
+  { slug: "vegetable-vendor", parent_id: null, name_en: "Vegetable Vendor", name_hi: "सब्जी वाला", icon: "🥬", synonyms: ["sabzi", "vegetable", "सब्जी", "sabziwala", "सब्जी वाला"], sort_order: 21, is_active: true },
+  { slug: "laundry", parent_id: null, name_en: "Laundry", name_hi: "धोबी", icon: "👕", synonyms: ["dhobi", "laundry", "धोबी", "इस्त्री", "istri", "press"], sort_order: 22, is_active: true },
+  { slug: "cobbler", parent_id: null, name_en: "Cobbler", name_hi: "मोची", icon: "👞", synonyms: ["cobbler", "mochi", "मोची", "jutta", "जूता मरम्मत"], sort_order: 23, is_active: true },
 ];
 
 const batch = db.batch();
